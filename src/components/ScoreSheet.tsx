@@ -1,6 +1,7 @@
 import { memo, useEffect, useMemo, useRef } from 'react'
 import type { GamePlayer, Round, Score, ScoringRule } from '../lib/types'
 import { cellKey, rankPlayers, roundProgress } from '../lib/scoring'
+import { plural } from '../lib/util'
 
 interface Props {
   players: GamePlayer[]
@@ -101,7 +102,7 @@ export const ScoreSheet = memo(function ScoreSheet(p: Props) {
         {p.rounds.length > 0 && (
           <tfoot>
             <tr>
-              <td className="c-name">{p.players.length} players</td>
+              <td className="c-name">{plural(p.players.length, 'player')}</td>
               {p.rounds.map((r) => {
                 let n = 0
                 for (const pl of p.players) { const s = p.map.get(cellKey(r.id, pl.id)); if (s && s.score !== null) n++ }

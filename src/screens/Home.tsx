@@ -4,7 +4,7 @@ import { repo, isLocal } from '../lib/backend'
 import type { Game, GroupWithRole } from '../lib/types'
 import { useApp } from '../state/app'
 import { AppBar, Empty, Icon, LogoMark, Shell, Skeleton } from '../components/ui'
-import { fmtShort } from '../lib/util'
+import { fmtShort, plural } from '../lib/util'
 
 export function GameRow({ g, showGroup = true }: { g: Game; showGroup?: boolean }) {
   return (
@@ -13,7 +13,7 @@ export function GameRow({ g, showGroup = true }: { g: Game; showGroup?: boolean 
         <div className="grow">
           <div className="title">{g.game_name || 'Untitled game'}</div>
           <div className="meta">
-            {showGroup && g.group_name ? `${g.group_name} · ` : ''}{fmtShort(g.game_date)} · {g.player_count} players · {g.round_count} rounds
+            {showGroup && g.group_name ? `${g.group_name} · ` : ''}{fmtShort(g.game_date)} · {plural(g.player_count, 'player')} · {plural(g.round_count, 'round')}
             {g.status === 'completed' && g.winner_names ? ` · 🏆 ${g.winner_names}` : ''}
           </div>
         </div>
@@ -31,7 +31,7 @@ export function GroupRow({ g }: { g: GroupWithRole }) {
         <span className="avatar" style={{ borderRadius: 12 }}>{g.group_name.slice(0, 2).toUpperCase()}</span>
         <div className="grow">
           <div className="title">{g.group_name}</div>
-          <div className="meta">{g.my_role === 'pending' ? 'Waiting for approval' : `${g.member_count} members · ${g.group_code}`}</div>
+          <div className="meta">{g.my_role === 'pending' ? 'Waiting for approval' : `${plural(g.member_count, 'member')} · ${g.group_code}`}</div>
         </div>
         {g.active_games > 0 && <span className="badge live">{g.active_games} live</span>}
         <span className="chev"><Icon name="chev" size={18} /></span>

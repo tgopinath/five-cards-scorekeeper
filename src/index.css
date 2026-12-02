@@ -78,7 +78,8 @@ a { color: var(--accent); }
 /* ───────── App shell ───────── */
 .shell { position: relative; min-height: 100%; display: flex; flex-direction: column; }
 /* the notebook's red margin line */
-.shell::before, .welcome::before { content: ''; position: fixed; top: 0; bottom: 0; left: 8px; width: 1.5px; background: var(--margin); opacity: 0.55; pointer-events: none; z-index: 0; }
+.shell::before, .welcome::before { content: ''; position: fixed; top: 0; bottom: 0; left: 8px; width: 1.5px; background: var(--margin); opacity: 0.55; pointer-events: none; z-index: 45; }
+.shell::before { top: calc(57px + var(--safe-top)); }
 @media (min-width: 900px) { .shell.has-tabs::before { left: 96px; } }
 .appbar {
   position: sticky; top: 0; z-index: 30;
@@ -250,7 +251,8 @@ a { color: var(--accent); }
 .sheet-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; display: flex; gap: 8px; align-items: center; padding: 10px 16px calc(10px + var(--safe-bottom)); background: color-mix(in srgb, var(--paper) 95%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-top: 1px solid var(--line); }
 .sheet-bar .btn.primary { flex: 1; }
 @media (min-width: 900px) {
-  .sheet-bar { left: 88px; justify-content: flex-end; }
+  .sheet-bar { justify-content: flex-end; }
+  .shell.has-tabs .sheet-bar { left: 88px; }
   .sheet-bar .btn.primary { flex: 0 0 auto; min-width: 200px; }
   .notebook { max-height: calc(100dvh - 210px); }
 }

@@ -6,7 +6,7 @@ import type { Game, Group, GroupMember, Role } from '../lib/types'
 import { canManage, canScore, canView } from '../lib/types'
 import { useApp } from '../state/app'
 import { AppBar, Avatar, BottomSheet, Confirm, Empty, Icon, MenuButton, Shell, Skeleton, Switch, roleLabel } from '../components/ui'
-import { inviteLink, isValidCode, normalizeCode } from '../lib/util'
+import { inviteLink, isValidCode, normalizeCode, plural } from '../lib/util'
 import { playerStats } from '../lib/scoring'
 import { GameRow } from './Home'
 
@@ -238,7 +238,7 @@ export function GroupMembers() {
             </li>
           ))}</ul>
         </>}
-        <div className="section-title"><h2>{approved.length} members</h2></div>
+        <div className="section-title"><h2>{plural(approved.length, 'member')}</h2></div>
         {members === null ? <Skeleton /> : <ul className="list">{approved.map((m) => (
           <li key={m.id}>
             <button className="row" disabled={!canManage(role) || m.role === 'owner' || m.user_id === user?.id} onClick={() => setEdit(m)} style={{ cursor: canManage(role) && m.role !== 'owner' ? 'pointer' : 'default' }}>

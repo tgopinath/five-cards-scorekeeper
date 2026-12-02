@@ -48,6 +48,9 @@ export function timeAgo(iso: string): string {
   return fmtShort(iso)
 }
 
+/** 1 player, 2 players */
+export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+
 export const initials = (n: string) =>
   n.trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? '').join('') || '?'
 

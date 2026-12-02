@@ -1,6 +1,6 @@
 import type { GameSnapshot } from './types'
 import { cellKey, rankPlayers, ruleLabel, scoreMap, totals, winners } from './scoring'
-import { fmtDate } from './util'
+import { fmtDate, plural } from './util'
 
 const C = { paper: '#FFFEF7', rule: '#D8E5F0', margin: '#E7A6A6', ink: '#30343B', ink2: '#777777', accent: '#315D8A', hi: '#EAF2E8', win: '#3D7A4A', neg: '#B5483F' }
 
@@ -84,7 +84,7 @@ export async function renderSheet(snap: GameSnapshot, scale = 2): Promise<HTMLCa
   c.fillStyle = C.ink2; c.font = '500 12px Inter, sans-serif'
   const w = winners(ranked)
   const foot = game.scoring_rule !== 'none' && snap.scores.length && w.length ? `Winner: ${w.map((x) => x.player_name).join(' & ')}  ·  ` : ''
-  c.fillText(`${foot}${rounds.length} rounds · ${players.length} players · 5 Cards Scorekeeper`, left, yb + 32)
+  c.fillText(`${foot}${plural(rounds.length, 'round')} · ${plural(players.length, 'player')} · 5 Cards Scorekeeper`, left, yb + 32)
   return cv
 }
 
@@ -124,6 +124,6 @@ export function resultsText(snap: GameSnapshot) {
   return [
     `🃏 ${snap.game.game_name || snap.group.group_name} · ${fmtDate(snap.game.game_date)}`,
     snap.game.scoring_rule !== 'none' && w.length ? `🏆 Winner: ${w.map((x) => x.player_name).join(' & ')}` : '',
-    '', ...lines, '', `${snap.rounds.length} rounds · kept with 5 Cards Scorekeeper`,
+    '', ...lines, '', `${plural(snap.rounds.length, 'round')} · kept with 5 Cards Scorekeeper`,
   ].filter((l, i) => l !== '' || i > 1).join('\n')
 }

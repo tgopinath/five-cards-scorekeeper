@@ -8,7 +8,7 @@ export function Welcome() {
   return (
     <div className="welcome">
       <div className="logo"><LogoMark /><span className="word">5 Cards</span></div>
-      <p className="tagline">Your scorebook for the card table.<br />Write scores, totals add themselves, everyone sees them live.</p>
+      <p className="tagline">Your scorebook for the card table.<br />{isLocal ? 'Write each round’s scores and the totals add themselves.' : 'Write scores, totals add themselves, everyone sees them live.'}</p>
       <div className="stack">
         <Link className="btn primary block" to="/login?next=/new-game">Create new game</Link>
         <Link className="btn block" to="/login?next=/join">Join a group</Link>
