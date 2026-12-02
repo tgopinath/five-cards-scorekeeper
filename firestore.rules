@@ -1,0 +1,134 @@
+rules_version = '2';
+
+// 5 Cards Scorekeeper — Firestore security rules
+// Roles: owner > admin > scorekeeper > viewer. "pending" members can see nothing.
+// A Group ID alone only resolves the group's name and join policy, never its games or scores.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function groupPath(gid) { return /databases/$(database)/documents/groups/$(gid); }
+    function memberPath(gid) { return /databases/$(database)/documents/groups/$(gid)/members/$(request.auth.uid); }
+    function gamePath(g) { return /databases/$(database)/documents/games/$(g); }
+    function role(gid) { return signedIn() && exists(memberPath(gid)) ? get(memberPath(gid)).data.role : 'none'; }
+    function isViewer(gid) { return role(gid) in ['owner', 'admin', 'scorekeeper', 'viewer']; }
+    function isScorer(gid) { return role(gid) in ['owner', 'admin', 'scorekeeper']; }
+    function isManager(gid) { return role(gid) in ['owner', 'admin']; }
+    function isOwnerOf(gid) { return signedIn() && get(groupPath(gid)).data.owner_id == me(); }
+    function changes() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function game(g) { return get(gamePath(g)).data; }
+    function gameActive(g) { return game(g).status == 'active'; }
+    function validScore(v) { return v == null || (v is int && v >= -999999 && v <= 999999); }
+
+    // ───── profiles
+    match /users/{u} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && me() == u && request.resource.data.display_name is string
+        && request.resource.data.display_name.size() > 0 && request.resource.data.display_name.size() <= 40;
+    }
+
+    // ───── Group ID → group (name + join policy only). Get by exact code; listing is not allowed.
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && getAfter(groupPath(request.resource.data.group_id)).data.owner_id == me()
+        && getAfter(groupPath(request.resource.data.group_id)).data.group_code == code;
+      allow update: if isManager(resource.data.group_id)
+        && changes().hasOnly(['group_name', 'requires_approval', 'default_role']);
+      allow delete: if isOwnerOf(resource.data.group_id);
+    }
+
+    // ───── groups
+    match /groups/{gid} {
+      allow read: if isViewer(gid);
+      allow create: if signedIn() && request.resource.data.owner_id == me()
+        && request.resource.data.group_code.matches('^5C-[A-Z]{2}[0-9]{4}$')
+        && existsAfter(/databases/$(database)/documents/codes/$(request.resource.data.group_code))
+        && request.resource.data.default_role in ['viewer', 'scorekeeper'];
+      allow update: if isManager(gid) && changes().hasOnly(['group_name', 'requires_approval', 'default_role'])
+        && request.resource.data.default_role in ['viewer', 'scorekeeper'];
+      allow delete: if signedIn() && resource.data.owner_id == me();
+
+      match /members/{m} {
+        allow read: if (signedIn() && m == me()) || isViewer(gid);
+        // joining: only yourself, and only with the role the group's policy gives new members
+        allow create: if signedIn() && m == me() && request.resource.data.user_id == me() && request.resource.data.group_id == gid && (
+          (request.resource.data.role == 'owner' && !exists(groupPath(gid)) && getAfter(groupPath(gid)).data.owner_id == me())
+          || (exists(groupPath(gid)) && request.resource.data.role ==
+              (get(groupPath(gid)).data.requires_approval ? 'pending' : get(groupPath(gid)).data.default_role)));
+        allow update: if
+          // admins approve / change roles; only the owner hands out (or takes away) admin
+          (isManager(gid) && resource.data.role != 'owner' && m != me() && changes().hasOnly(['role'])
+            && request.resource.data.role in ['admin', 'scorekeeper', 'viewer']
+            && ((request.resource.data.role != 'admin' && resource.data.role != 'admin') || role(gid) == 'owner'))
+          || (signedIn() && m == me() && changes().hasOnly(['display_name']))
+          || (isManager(gid) && changes().hasOnly(['group_name']));
+        allow delete: if (signedIn() && m == me() && resource.data.role != 'owner')
+          || (isManager(gid) && resource.data.role != 'owner')
+          || isOwnerOf(gid);
+      }
+
+      match /events/{e} {
+        allow read: if isViewer(gid);
+        allow create: if signedIn() && request.resource.data.actor == me() && request.resource.data.group_id == gid
+          && existsAfter(memberPath(gid))
+          && getAfter(memberPath(gid)).data.role in ['owner', 'admin', 'scorekeeper', 'viewer'];
+        allow delete: if isOwnerOf(gid);
+      }
+    }
+
+    // any membership row can be listed by the user it belongs to ("my groups")
+    match /{path=**}/members/{m} {
+      allow read: if signedIn() && resource.data.user_id == me();
+    }
+
+    // ───── games
+    match /games/{g} {
+      allow read: if isViewer(resource.data.group_id);
+      allow create: if isScorer(request.resource.data.group_id) && request.resource.data.created_by == me()
+        && request.resource.data.status == 'active' && request.resource.data.round_count == 0
+        && request.resource.data.players.size() > 0;
+      allow update: if request.resource.data.group_id == resource.data.group_id
+        && request.resource.data.created_by == resource.data.created_by && (
+          // live game: scorekeepers edit, add rounds (+1 at a time) and finish
+          (isScorer(resource.data.group_id) && resource.data.status == 'active'
+            && (request.resource.data.round_count == resource.data.round_count
+                || request.resource.data.round_count == resource.data.round_count + 1
+                || isManager(resource.data.group_id)))
+          // finished game: only owners/admins reopen it
+          || (isManager(resource.data.group_id) && resource.data.status == 'completed'
+              && request.resource.data.status == 'active' && changes().hasOnly(['status', 'completed_at', 'updated_at'])));
+      allow delete: if isManager(resource.data.group_id);
+
+      match /rounds/{r} {
+        allow read: if isViewer(game(g).group_id);
+        // round N is only accepted together with the game's counter moving N-1 → N: no duplicates
+        allow create: if isScorer(game(g).group_id) && gameActive(g)
+          && request.resource.data.id == r && request.resource.data.game_id == g
+          && request.resource.data.round_number == game(g).round_count + 1
+          && getAfter(gamePath(g)).data.round_count == request.resource.data.round_number;
+        allow update: if gameActive(g) && (
+          (isScorer(game(g).group_id) && changes().hasOnly(['round_note']))
+          || (isManager(game(g).group_id) && changes().hasOnly(['round_number'])));
+        allow delete: if isManager(game(g).group_id);
+      }
+
+      match /scores/{s} {
+        allow read: if isViewer(game(g).group_id);
+        allow create, update: if isScorer(game(g).group_id) && gameActive(g)
+          && request.resource.data.entered_by == me() && request.resource.data.game_id == g
+          && s == request.resource.data.round_id + '_' + request.resource.data.game_player_id
+          && validScore(request.resource.data.score)
+          && exists(/databases/$(database)/documents/games/$(g)/rounds/$(request.resource.data.round_id));
+        allow delete: if isManager(game(g).group_id);
+      }
+
+      match /audit/{a} {
+        allow read: if isViewer(game(g).group_id);
+        allow create: if isScorer(game(g).group_id) && request.resource.data.changed_by == me();
+        allow delete: if isManager(game(g).group_id);
+      }
+    }
+  }
+}

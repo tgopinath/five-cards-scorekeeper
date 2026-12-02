@@ -1,0 +1,8 @@
+{
+  "appId": "app.fivecards.scorekeeper",
+  "appName": "5 Cards",
+  "webDir": "dist",
+  "backgroundColor": "#FFFEF7",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "always" }
+}
