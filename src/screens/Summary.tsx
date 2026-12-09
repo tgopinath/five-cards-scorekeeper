@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, type CSSProperties } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { repo } from '../lib/backend'
 import { canManage, canScore } from '../lib/types'
@@ -39,6 +39,7 @@ export function Summary() {
       <AppBar title={game.game_name || 'Final results'} sub={`${snap.group.group_name} · ${fmtDate(game.game_date)}`} back={`/g/${game.group_id}`} />
       <main className="page notab">
         {game.status === 'active' && <div className="banner" style={{ marginBottom: 12 }}>This game is still in progress — these are the current standings.</div>}
+        {w.length > 0 && game.status === 'completed' && <Confetti />}
         <div className="podium">
           {w.length ? <>
             <div className="crown" aria-hidden="true">🏆</div>
@@ -84,4 +85,18 @@ export function Summary() {
       </main>
     </Shell>
   )
+}
+
+const CONFETTI_COLORS = ['var(--accent)', 'var(--pencil)', 'var(--margin)', 'var(--win)', 'var(--rule)']
+/** One short burst of paper confetti (24 pieces, CSS only; hidden with reduced motion). */
+function Confetti() {
+  const pieces = useMemo(() => Array.from({ length: 24 }, (_, i) => ({
+    '--x': `${(i * 37 + 11) % 100}%`,
+    '--c': CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+    '--d': `${2.2 + ((i * 7) % 10) / 10}s`,
+    '--delay': `${((i * 13) % 9) / 20}s`,
+    '--drift': `${((i * 29) % 80) - 40}px`,
+    '--spin': `${((i * 53) % 2 ? 1 : -1) * (360 + ((i * 41) % 360))}deg`,
+  }) as CSSProperties), [])
+  return <div className="confetti" aria-hidden="true">{pieces.map((st, i) => <i key={i} style={st} />)}</div>
 }
