@@ -51,8 +51,11 @@ export function LogoMark({ size = 56 }: { size?: number }) {
     <svg className="logo-mark" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
       {[-28, -14, 0, 14, 28].map((a, i) => (
         <g key={a} transform={`rotate(${a} 32 52)`}>
-          <rect x="22" y="10" width="20" height="30" rx="3" fill={i === 4 ? 'var(--accent)' : 'var(--paper)'} stroke="var(--ink)" strokeWidth="2" />
-          {i === 4 && <text x="32" y="31" textAnchor="middle" fontFamily="Caveat, cursive" fontWeight="700" fontSize="16" fill="var(--accent-ink)">5</text>}
+          {/* inner group lets the welcome screen fan the cards open (CSS only, see .fan) */}
+          <g className="fan" style={{ ['--fan' as string]: `${-a}deg`, ['--i' as string]: i }}>
+            <rect x="22" y="10" width="20" height="30" rx="3" fill={i === 4 ? 'var(--accent)' : 'var(--paper)'} stroke="var(--ink)" strokeWidth="2" />
+            {i === 4 && <text x="32" y="31" textAnchor="middle" fontFamily="Caveat, cursive" fontWeight="700" fontSize="16" fill="var(--accent-ink)">5</text>}
+          </g>
         </g>
       ))}
     </svg>

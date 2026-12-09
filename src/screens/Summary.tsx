@@ -39,11 +39,17 @@ export function Summary() {
       <AppBar title={game.game_name || 'Final results'} sub={`${snap.group.group_name} · ${fmtDate(game.game_date)}`} back={`/g/${game.group_id}`} />
       <main className="page notab">
         {game.status === 'active' && <div className="banner" style={{ marginBottom: 12 }}>This game is still in progress — these are the current standings.</div>}
-        <div className="podium">
+        <div className={`podium ${w.length && game.status === 'completed' ? 'celebrate' : ''}`}>
+          {w.length > 0 && game.status === 'completed' && (
+            <div className="confetti" aria-hidden="true">
+              {Array.from({ length: 16 }, (_, i) => <i key={i} style={{ ['--x' as string]: `${(i * 37) % 100}%`, ['--d' as string]: `${(i % 5) * 0.12}s`, ['--r' as string]: `${(i * 53) % 360}deg` }} />)}
+            </div>
+          )}
           {w.length ? <>
             <div className="crown" aria-hidden="true">🏆</div>
             <div className="hand muted" style={{ fontSize: 22 }}>{w.length > 1 ? 'Tied for the win' : 'Winner'}</div>
             <div className="winner">{w.map((x) => x.player_name).join(' & ')}</div>
+            <svg className="squiggle" viewBox="0 0 160 12" width="160" height="12" aria-hidden="true"><path d="M3 8c18-6 30 4 48-1s30-5 48 0 30 4 58-3" fill="none" stroke="var(--pencil)" strokeWidth="3.5" strokeLinecap="round" /></svg>
             <div className="muted small" style={{ marginTop: 6 }}>{w[0].total} points · {ruleLabel[game.scoring_rule]}</div>
           </> : <>
             <div className="hand" style={{ fontSize: 34 }}>Final totals</div>

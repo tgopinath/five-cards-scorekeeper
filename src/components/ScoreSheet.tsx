@@ -94,7 +94,7 @@ export const ScoreSheet = memo(function ScoreSheet(p: Props) {
                 })}
                 {p.onAddRound && <td className="c-add" />}
                 <td className="c-fill" />
-                <td className="c-total num" aria-label={`${pl.player_name} total`}>{p.totals.get(pl.id) ?? 0}</td>
+                <td className="c-total num" aria-label={`${pl.player_name} total`}><span key={p.totals.get(pl.id) ?? 0} className="tot-v">{p.totals.get(pl.id) ?? 0}</span></td>
               </tr>
             )
           })}

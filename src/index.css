@@ -360,4 +360,134 @@ table.lb td.nm { font-weight: 650; }
 .export-sheet tr.w td { background: #EAF2E8; }
 .export-sheet .foot { margin-top: 12px; padding-left: 64px; font-size: 12px; color: #777; }
 
+
+/* ───────── Polish layer: depth, motion and focus (visual only) ───────── */
+:root { --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1); --lift: 0 1px 0 rgba(48, 52, 59, 0.05), 0 2px 6px rgba(48, 52, 59, 0.06); }
+:root[data-theme='dark'] { --lift: 0 1px 0 rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.25); }
+
+/* keyboard focus that reads like a blue-pencil ring */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+.cell:focus-visible { outline-offset: -3px; border-radius: 6px; }
+
+/* buttons: a little ink depth, quick press feedback */
+.btn { transition: transform 0.12s var(--ease-out), box-shadow 0.18s ease, background-color 0.18s ease, filter 0.18s ease; }
+.btn.primary {
+  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 55%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 0 rgba(0, 0, 0, 0.08), 0 4px 12px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+.btn.soft, .btn:not(.primary):not(.ghost):not(.danger) { box-shadow: var(--lift); }
+.btn.ghost { box-shadow: none; }
+@media (hover: hover) {
+  .btn:not(:disabled):hover { filter: brightness(1.04); }
+  .btn.primary:not(:disabled):hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 0 rgba(0, 0, 0, 0.06), 0 8px 20px color-mix(in srgb, var(--accent) 32%, transparent); }
+  .btn.ghost:not(:disabled):hover { background: var(--accent-soft); }
+}
+.btn:not(:disabled):active { transform: translateY(1px) scale(0.985); box-shadow: none; }
+.icon-btn { transition: background-color 0.15s ease, transform 0.12s var(--ease-out); }
+.icon-btn:not(:disabled):active { transform: scale(0.92); }
+
+/* tab bar: an inked marker over the active tab */
+.tabbar a { transition: color 0.18s ease; }
+.tabbar a::before { content: ''; position: absolute; top: 0; left: 50%; width: 28px; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent); transform: translateX(-50%) scaleX(0); transition: transform 0.25s var(--ease-out); }
+.tabbar a.active::before { transform: translateX(-50%) scaleX(1); }
+.tabbar a svg { transition: transform 0.2s var(--ease-out); }
+.tabbar a.active svg { transform: translateY(-1px); }
+@media (min-width: 900px) {
+  .tabbar a::before { top: 50%; left: 0; width: 3px; height: 32px; border-radius: 0 3px 3px 0; transform: translateY(-50%) scaleY(0); }
+  .tabbar a.active::before { transform: translateY(-50%) scaleY(1); }
+}
+
+/* paper slips and tiles lift off the page */
+.action-tile, .stat, .slip { box-shadow: var(--lift); transition: transform 0.18s var(--ease-out), box-shadow 0.18s ease; }
+.action-tile.primary {
+  position: relative; overflow: hidden;
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 60%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 18px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+/* faint fanned-card watermark in the corner of the main tile */
+.action-tile.primary::after { content: ''; position: absolute; right: -26px; top: -22px; width: 64px; height: 86px; border-radius: 8px; border: 2px solid rgba(255, 255, 255, 0.13); transform: rotate(22deg); box-shadow: -12px 4px 0 -2px rgba(255, 255, 255, 0.06); pointer-events: none; }
+@media (hover: hover) {
+  .action-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .row:hover .chev { transform: translateX(2px); }
+}
+.action-tile:active { transform: translateY(0) scale(0.99); }
+.chev { transition: transform 0.18s var(--ease-out); }
+.avatar { background: linear-gradient(145deg, var(--accent-soft), color-mix(in srgb, var(--accent-soft) 70%, var(--accent) 12%)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 14%, transparent); }
+.badge.live::before { animation: live-ring 1.8s ease-out infinite; }
+@keyframes live-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--win) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 5px transparent; } }
+.chip { transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease; }
+.seg button { transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease; }
+
+/* welcome: the five cards fan open once */
+.welcome .logo-mark .fan { transform-box: view-box; transform-origin: 32px 52px; animation: fan-open 0.7s var(--ease-out) both; animation-delay: calc(var(--i) * 40ms + 120ms); }
+@keyframes fan-open { from { transform: rotate(var(--fan)); } }
+.welcome .logo .word, .welcome .tagline, .welcome .stack { animation: rise 0.5s var(--ease-out) both; }
+.welcome .tagline { animation-delay: 0.08s; }
+.welcome .stack { animation-delay: 0.16s; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+/* ── score sheet ── */
+.notebook thead th { box-shadow: 0 1px 0 var(--rule); }
+.notebook .c-name { box-shadow: 4px 0 8px -6px rgba(48, 52, 59, 0.18); }
+.notebook .c-total { box-shadow: -4px 0 8px -6px rgba(48, 52, 59, 0.18); }
+.notebook tbody tr { transition: background-color 0.3s ease; }
+.cell { transition: background-color 0.15s ease, box-shadow 0.15s ease; }
+.cell.flash { animation: flash 1.6s ease, ink-in 0.35s var(--ease-out); }
+@keyframes ink-in { from { transform: scale(1.18); color: var(--accent); } }
+.tot-v { display: inline-block; position: relative; animation: tot-pop 0.4s var(--ease-out); }
+@keyframes tot-pop { 0% { transform: scale(1); } 40% { transform: scale(1.16); } 100% { transform: scale(1); } }
+/* leader: highlighter swipe behind the total, rank circled in pencil */
+.notebook tr.winner .tot-v { padding: 0 4px; margin-right: -4px; background: linear-gradient(100deg, transparent 2%, color-mix(in srgb, var(--pencil) 58%, transparent) 6%, color-mix(in srgb, var(--pencil) 46%, transparent) 94%, transparent 98%) no-repeat 0 64% / 100% 62%; }
+.notebook tr.winner .c-rank { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 4px; border: 1.5px solid var(--win); border-radius: 50% 46% 52% 48%; color: var(--win); transform: rotate(-8deg); font-size: 11px; }
+.notebook .c-add button { transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease; }
+@media (hover: hover) { .notebook .c-add button:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); } }
+@media (min-width: 1100px) {
+  /* on wide screens the sheet sits on the page like a real scorebook page */
+  .shell > .sheet-head, .shell > .sheet-status, .shell > .notebook { width: min(1120px, calc(100% - 64px)); margin-left: auto; margin-right: auto; }
+  .shell > .sheet-head { padding-top: 20px; }
+  .shell > .notebook { border: 1px solid var(--line); border-top: 2px solid var(--rule); border-radius: 14px; box-shadow: var(--shadow); }
+  .shell > .notebook thead th:first-child { border-top-left-radius: 13px; }
+  .shell > .notebook thead th:last-child { border-top-right-radius: 13px; }
+}
+
+/* bottom sheets slide with a softer curve */
+.scrim { animation: fade 0.2s ease; }
+.bsheet { animation: up 0.28s var(--ease-out); }
+@keyframes up { from { transform: translateY(40%); opacity: 0.2; } }
+@media (min-width: 700px) {
+  .bsheet { animation: pop-in 0.22s var(--ease-out); }
+  @keyframes pop-in { from { opacity: 0; transform: translate(-50%, 50%) scale(0.96); } }
+}
+.toast { animation: up 0.28s var(--ease-out); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18); }
+
+/* keypad keys feel like key caps */
+.key { box-shadow: 0 2px 0 var(--line); transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease; }
+.key:active { transform: translateY(2px); box-shadow: 0 0 0 var(--line); }
+.entry-display:not(.placeholder) { color: var(--ink); }
+.qe-row .sign { box-shadow: 0 2px 0 var(--line); }
+.qe-row .sign:active { transform: translateY(2px); box-shadow: none; }
+
+/* results: pencil squiggle under the winner and a one-off paper confetti */
+.podium { position: relative; }
+.podium .crown { display: inline-block; filter: drop-shadow(0 6px 10px rgba(180, 130, 30, 0.28)); animation: crown-in 0.6s var(--ease-out) both; }
+@keyframes crown-in { from { opacity: 0; transform: translateY(10px) scale(0.7) rotate(-10deg); } }
+.podium .winner { animation: rise 0.5s var(--ease-out) 0.15s both; }
+.podium .squiggle { display: block; margin: 0 auto; }
+.podium .squiggle path { stroke-dasharray: 180; stroke-dashoffset: 0; animation: draw 0.7s var(--ease-out) 0.45s both; }
+@keyframes draw { from { stroke-dashoffset: 180; } }
+.result-row { transition: background-color 0.2s ease; }
+.result-row.first { border-radius: 10px; box-shadow: inset 3px 0 0 var(--win); }
+.result-row.first .tot { color: var(--win); }
+.confetti { position: absolute; inset: -8px 0 auto; height: 200px; overflow: hidden; pointer-events: none; }
+.confetti i { position: absolute; top: -12px; left: var(--x); width: 7px; height: 11px; border-radius: 1.5px; opacity: 0; background: var(--accent); transform: rotate(var(--r)); animation: confetti 1.9s cubic-bezier(0.25, 0.6, 0.45, 1) var(--d) forwards; }
+.confetti i:nth-child(3n) { background: var(--pencil); }
+.confetti i:nth-child(3n + 1) { background: var(--margin); }
+.confetti i:nth-child(4n) { width: 5px; height: 8px; }
+@keyframes confetti { 0% { opacity: 1; transform: translate(0, 0) rotate(var(--r)); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(14px, 190px) rotate(calc(var(--r) + 300deg)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti { display: none; }
+  .tabbar a::before { transition: none; }
+}
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
