@@ -2,8 +2,10 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App'
 import { applyTheme } from './lib/settings'
+import { initBaniantree } from './lib/baniantree'
 
 applyTheme()
+initBaniantree()
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme)
 
 // No StrictMode: bottom sheets hook into browser history (Android back closes them),

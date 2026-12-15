@@ -13,6 +13,7 @@ import { cellKey, rankPlayers, roundProgress, ruleLabel, winners } from '../lib/
 import { fmtDate, timeAgo } from '../lib/util'
 import { exportImage, exportPdf, resultsText } from '../lib/export'
 import { useWakeLock } from '../state/wakeLock'
+import { recordFinished } from '../lib/baniantree'
 
 export function GameScreen() {
   const { id } = useParams()
@@ -63,6 +64,7 @@ export function GameScreen() {
     const w = game.scoring_rule === 'none' ? [] : winners(results)
     try {
       await repo.finishGame(game.id, results, w.length ? w.map((x) => x.player_name).join(' & ') : null)
+      recordFinished(game.id, players.length, rounds.length, w.length)
       nav(`/game/${game.id}/summary`, { replace: true })
     } catch (e) { toast((e as Error).message, { tone: 'error' }) }
   }
