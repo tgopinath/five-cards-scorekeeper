@@ -535,3 +535,7 @@ table.lb td.nm { font-weight: 650; }
 .stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 340px) { .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .stat .k { font-size: 11px; line-height: 1.3; }
+
+/* end-of-game banner (target score / round limit reached) */
+.end-banner { position: fixed; left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; background: var(--paper-2); border: 1.5px solid var(--accent); border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.12); max-width: 680px; margin: 0 auto; }
+.end-banner span { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }

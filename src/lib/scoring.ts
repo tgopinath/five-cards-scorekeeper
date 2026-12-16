@@ -1,4 +1,4 @@
-import type { FinalResult, Game, GamePlayer, Round, Score, ScoringRule } from './types'
+import type { EndRule, FinalResult, Game, GamePlayer, Round, Score, ScoringRule } from './types'
 
 /** Map key for a cell. */
 export const cellKey = (roundId: string, playerId: string) => `${roundId}:${playerId}`
@@ -70,6 +70,33 @@ export function parseScore(input: string): number | null | undefined {
   if (!Number.isSafeInteger(n) || Math.abs(n) > 999999) return undefined
   return n
 }
+
+/** Running total per player after each round (rounds in order). series[playerId][i] = total after round i+1. */
+export function cumulative(players: GamePlayer[], rounds: Round[], map: Map<string, Score>): Record<string, number[]> {
+  const out: Record<string, number[]> = {}
+  const sorted = [...rounds].sort((a, b) => a.round_number - b.round_number)
+  for (const p of players) {
+    let t = 0
+    out[p.id] = sorted.map((r) => { const s = map.get(cellKey(r.id, p.id)); if (s && s.score !== null) t += s.score; return t })
+  }
+  return out
+}
+
+/** Has the game's optional end rule been reached? Only complete rounds count. */
+export function endReached(rule: EndRule | null | undefined, players: GamePlayer[], rounds: Round[], map: Map<string, Score>, totalsMap: Map<string, number>): { reached: boolean; text: string } {
+  if (!rule || !players.length || !rounds.length) return { reached: false, text: '' }
+  const last = [...rounds].sort((a, b) => a.round_number - b.round_number).at(-1)!
+  if (!roundProgress(last, players, map).complete) return { reached: false, text: '' }
+  if (rule.kind === 'rounds') {
+    const done = rounds.length >= rule.value
+    return { reached: done, text: done ? `All ${rule.value} rounds played` : '' }
+  }
+  const hit = players.filter((p) => (totalsMap.get(p.id) ?? 0) >= rule.value)
+  return { reached: hit.length > 0, text: hit.length ? `${hit.map((p) => p.player_name).join(' & ')} reached ${rule.value}` : '' }
+}
+
+export const endLabel = (rule: EndRule | null | undefined) =>
+  !rule ? 'No end set' : rule.kind === 'rounds' ? `Ends after ${rule.value} rounds` : `Ends when someone reaches ${rule.value}`
 
 export const ruleLabel: Record<ScoringRule, string> = {
   lowest: 'Lowest total wins',

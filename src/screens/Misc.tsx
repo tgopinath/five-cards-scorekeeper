@@ -177,6 +177,7 @@ export function Settings() {
         <div className="list">
           {row('Keep screen awake', 'While a live game is open, the screen will not turn off.', <Switch checked={s.wakeLock} onChange={(v) => setSettings({ wakeLock: v })} label="Keep screen awake" />)}
           {row('Score change alerts', 'Note when someone else changes a score.', <Switch checked={s.scoreAlerts} onChange={(v) => setSettings({ scoreAlerts: v })} label="Score change alerts" />)}
+          {row('Read scores aloud', 'After each complete round, the phone says who leads and every total.', <Switch checked={s.voice} onChange={(v) => setSettings({ voice: v })} label="Read scores aloud" />)}
           {row('Vibration', 'A light tap when you press keypad keys.', <Switch checked={s.haptics} onChange={(v) => setSettings({ haptics: v })} label="Vibration" />)}
         </div>
         <p className="small muted" style={{ marginTop: 24 }}>5 Cards Scorekeeper · {isLocal ? 'Local mode (this device)' : 'Cloud sync on'} · v1.0</p>

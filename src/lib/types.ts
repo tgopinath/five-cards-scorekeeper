@@ -1,6 +1,8 @@
 export type Role = 'owner' | 'admin' | 'scorekeeper' | 'viewer' | 'pending'
 export type ScoringRule = 'lowest' | 'highest' | 'none'
 export type GameStatus = 'active' | 'completed'
+/** Optional end: when any total reaches a score, or after a number of rounds. */
+export interface EndRule { kind: 'score' | 'rounds'; value: number }
 
 export interface Profile {
   id: string
@@ -60,6 +62,7 @@ export interface Game {
   winner_names: string | null
   final_results: FinalResult[] | null
   player_names?: string[]
+  end_rule?: EndRule | null
 }
 
 export interface GamePlayer {
@@ -140,6 +143,7 @@ export interface NewGameInput {
   scoring_rule: ScoringRule
   game_date: string
   players: string[]
+  end_rule?: EndRule | null
 }
 
 export interface SetScoreInput {

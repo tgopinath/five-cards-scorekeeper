@@ -324,6 +324,7 @@ export class LocalRepo implements Repo {
         id: input.id, group_id: input.group_id, game_name: input.game_name.trim().slice(0, 60), created_by: me.id, scoring_rule: input.scoring_rule,
         status: 'active', game_date: input.game_date, started_at: nowIso(), completed_at: null, updated_at: nowIso(),
         player_count: names.length, round_count: 0, winner_names: null, final_results: null, player_names: names,
+        ...(input.end_rule ? { end_rule: input.end_rule } : {}),
       }
       db.games.push(g)
       names.forEach((n, i) => db.players.push({ id: uid(), game_id: g.id, player_name: n.slice(0, 40), user_id: null, player_order: i + 1 }))
@@ -433,7 +434,7 @@ export class LocalRepo implements Repo {
     })
     this.emit({ t: 'game', gameId })
   }
-  async updateGame(gameId: string, patch: Partial<Pick<Game, 'game_name' | 'scoring_rule' | 'game_date'>>) {
+  async updateGame(gameId: string, patch: Partial<Pick<Game, 'game_name' | 'scoring_rule' | 'game_date' | 'end_rule'>>) {
     this.tx((db) => {
       const { g } = this.writable(db, gameId)
       Object.assign(g, patch)

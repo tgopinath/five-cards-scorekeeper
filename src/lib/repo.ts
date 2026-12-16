@@ -39,7 +39,7 @@ export interface Repo {
   setScore(input: SetScoreInput): Promise<void>
   addPlayer(gameId: string, name: string): Promise<void>
   renamePlayer(playerId: string, gameId: string, name: string): Promise<void>
-  updateGame(gameId: string, patch: Partial<Pick<Game, 'game_name' | 'scoring_rule' | 'game_date'>>): Promise<void>
+  updateGame(gameId: string, patch: Partial<Pick<Game, 'game_name' | 'scoring_rule' | 'game_date' | 'end_rule'>>): Promise<void>
   finishGame(gameId: string, results: FinalResult[], winnerNames: string | null): Promise<void>
   reopenGame(gameId: string): Promise<void>
   deleteGame(gameId: string): Promise<void>

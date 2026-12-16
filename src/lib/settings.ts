@@ -6,11 +6,12 @@ export interface Settings {
   scoreAlerts: boolean // toast when someone else changes a score
   haptics: boolean
   entryMode: 'keypad' | 'keyboard'
+  voice: boolean // read out totals after each complete round
   eventsSeenAt: string
 }
 
 const KEY = '5c-settings-v1'
-const defaults: Settings = { theme: 'light', wakeLock: true, scoreAlerts: true, haptics: true, entryMode: 'keypad', eventsSeenAt: new Date(0).toISOString() }
+const defaults: Settings = { theme: 'light', wakeLock: true, scoreAlerts: true, haptics: true, entryMode: 'keypad', voice: false, eventsSeenAt: new Date(0).toISOString() }
 
 let state: Settings = (() => {
   try { return { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch { return defaults }

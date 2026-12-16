@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { repo } from '../lib/backend'
-import type { GroupWithRole, ScoringRule } from '../lib/types'
+import type { EndRule, GroupWithRole, ScoringRule } from '../lib/types'
+import { EndRuleField } from '../components/EndRuleField'
 import { canScore } from '../lib/types'
 import { useApp } from '../state/app'
 import { AppBar, Icon, Shell } from '../components/ui'
@@ -20,6 +21,7 @@ export function NewGame() {
   const [name, setName] = useState('')
   const [date, setDate] = useState(todayIso())
   const [rule, setRule] = useState<ScoringRule>('lowest')
+  const [endRule, setEndRule] = useState<EndRule | null>(null)
   const [players, setPlayers] = useState<P[]>([{ key: uid(), name: user?.display_name ?? '' }, { key: uid(), name: '' }])
   const [busy, setBusy] = useState(false)
   const [bulk, setBulk] = useState(false)
@@ -44,6 +46,7 @@ export function NewGame() {
       if (!s) return
       setPlayers(s.players.map((p) => ({ key: uid(), name: p.player_name })))
       setRule(s.game.scoring_rule)
+      setEndRule(s.game.end_rule ?? null)
       setGroupId(s.game.group_id)
       if (s.game.game_name) setName(s.game.game_name.replace(/ \(\d+\)$/, '') + '')
     }).catch(() => {})
@@ -75,7 +78,7 @@ export function NewGame() {
     try {
       let gid = groupId
       if (needsGroup) gid = (await repo.createGroup(newGroup.trim() || 'My Games')).id
-      const g = await repo.createGame({ id: gameId.current, group_id: gid, game_name: name, scoring_rule: rule, game_date: date, players: names })
+      const g = await repo.createGame({ id: gameId.current, group_id: gid, game_name: name, scoring_rule: rule, game_date: date, players: names, end_rule: endRule && endRule.value > 0 ? endRule : null })
       nav(`/game/${g.id}`, { replace: true })
     } catch (e) { toast((e as Error).message, { tone: 'error' }); setBusy(false) }
   }
@@ -107,6 +110,7 @@ export function NewGame() {
           </div>
           <div className="hint">{ruleLabel[rule]}. You can change this until the game is finished.</div>
         </div>
+        <EndRuleField value={endRule} onChange={setEndRule} />
 
         <div className="section-title"><h2>Players · {names.length}</h2><button className="btn ghost sm" onClick={() => setBulk((b) => !b)}>{bulk ? 'Cancel' : 'Paste a list'}</button></div>
         {bulk ? (

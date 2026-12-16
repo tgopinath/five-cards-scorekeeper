@@ -166,3 +166,29 @@ describe('local backend (same rules as Supabase RLS)', () => {
     await bala.reopenGame(game.id) // admins may reopen
   })
 })
+
+describe('chart and end rule', () => {
+  const players = [P('a', 'Arun', 1), P('b', 'Bala', 2)]
+  const R = (id: string, n: number) => ({ id, game_id: 'g', round_number: n, round_note: null, created_at: '' })
+  const rounds = [R('r2', 2), R('r1', 1)]
+  const scores = [S('r1', 'a', 10), S('r1', 'b', 30), S('r2', 'a', 25), S('r2', 'b', null)]
+  it('running totals follow round order and skip empty cells', async () => {
+    const { cumulative } = await import('./scoring')
+    const c = cumulative(players, rounds, scoreMap(scores))
+    expect(c.a).toEqual([10, 35])
+    expect(c.b).toEqual([30, 30])
+  })
+  it('end rule waits for a complete round, then checks score or rounds', async () => {
+    const { endReached } = await import('./scoring')
+    const m = scoreMap(scores)
+    expect(endReached({ kind: 'score', value: 30 }, players, rounds, m, totals(players, scores)).reached).toBe(false) // round 2 incomplete
+    const full = [...scores.slice(0, 3), S('r2', 'b', 1)]
+    const fm = scoreMap(full)
+    const r = endReached({ kind: 'score', value: 31 }, players, rounds, fm, totals(players, full))
+    expect(r.reached).toBe(true)
+    expect(r.text).toContain('Arun')
+    expect(endReached({ kind: 'rounds', value: 2 }, players, rounds, fm, totals(players, full)).reached).toBe(true)
+    expect(endReached({ kind: 'rounds', value: 3 }, players, rounds, fm, totals(players, full)).reached).toBe(false)
+    expect(endReached(null, players, rounds, fm, totals(players, full)).reached).toBe(false)
+  })
+})

@@ -331,6 +331,7 @@ export class FirebaseRepo implements Repo {
       status: 'active', game_date: input.game_date, started_at: nowIso(), completed_at: null, updated_at: nowIso(),
       player_count: names.length, round_count: 0, winner_names: null, final_results: null, player_names: names,
       players: names.map((n, i) => ({ id: uid(), game_id: input.id, player_name: n.slice(0, 40), user_id: null, player_order: i + 1 })),
+      ...(input.end_rule ? { end_rule: input.end_rule } : {}),
     }
     if (exists) return this.toGame(g)
     const b = writeBatch(this.db)
@@ -440,7 +441,7 @@ export class FirebaseRepo implements Repo {
   async renamePlayer(playerId: string, gameId: string, name: string) {
     await this.patchPlayers(gameId, (ps) => ps.map((p) => (p.id === playerId ? { ...p, player_name: name.trim().slice(0, 40) } : p)))
   }
-  async updateGame(gameId: string, patch: Partial<Pick<Game, 'game_name' | 'scoring_rule' | 'game_date'>>) {
+  async updateGame(gameId: string, patch: Partial<Pick<Game, 'game_name' | 'scoring_rule' | 'game_date' | 'end_rule'>>) {
     await commit(updateDoc(this.gameRef(gameId), { ...patch, updated_at: nowIso() }), 'Game')
   }
   async finishGame(gameId: string, results: FinalResult[], winnerNames: string | null) {

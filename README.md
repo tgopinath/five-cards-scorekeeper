@@ -10,6 +10,12 @@ phone, tablet or laptop.
 - **Local mode**: with no Firebase keys the whole app runs on the device and syncs live across
   browser tabs, which makes demos and multi-user testing easy.
 
+## Extras
+
+- **Score chart**: menu → Score chart draws each player's running total after every round.
+- **End of game**: when starting (or editing) a game, pick a target score or a number of rounds. When a complete round reaches it, a banner offers to finish; nothing ends by itself. Stored as an optional `end_rule` field on the game; the current Firestore rules already allow it, so no rules change is needed.
+- **Read scores aloud**: Settings → Read scores aloud. After each complete round the device says who leads and every total (device speech, works offline).
+
 ## Quick start
 
 ```bash

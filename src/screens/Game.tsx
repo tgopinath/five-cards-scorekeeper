@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { repo } from '../lib/backend'
-import type { AuditEntry, GamePlayer, Round, ScoringRule } from '../lib/types'
+import type { AuditEntry, EndRule, GamePlayer, Round, ScoringRule } from '../lib/types'
 import { canManage, canScore } from '../lib/types'
 import { useGame } from '../state/useGame'
 import { useApp } from '../state/app'
@@ -9,7 +9,10 @@ import { useSettings, setSettings } from '../lib/settings'
 import { ScoreSheet } from '../components/ScoreSheet'
 import { QuickEntry, ScoreEntry } from '../components/Entry'
 import { AppBar, BottomSheet, Confirm, Empty, Icon, MenuButton, Shell, Skeleton } from '../components/ui'
-import { cellKey, rankPlayers, roundProgress, ruleLabel, winners } from '../lib/scoring'
+import { cellKey, cumulative, endLabel, endReached, rankPlayers, roundProgress, ruleLabel, winners } from '../lib/scoring'
+import { ScoreChart } from '../components/ScoreChart'
+import { EndRuleField } from '../components/EndRuleField'
+import { roundText, speak } from '../lib/voice'
 import { fmtDate, timeAgo } from '../lib/util'
 import { exportImage, exportPdf, resultsText } from '../lib/export'
 import { useWakeLock } from '../state/wakeLock'
@@ -31,6 +34,7 @@ export function GameScreen() {
   const [addPlayer, setAddPlayer] = useState(false)
   const [delGame, setDelGame] = useState(false)
   const [, tick] = useState(0)
+  const [chart, setChart] = useState(false)
 
   const editable = !!snap && snap.game.status === 'active' && canScore(snap.my_role)
   useWakeLock(!!snap && snap.game.status === 'active' && settings.wakeLock)
@@ -38,6 +42,21 @@ export function GameScreen() {
 
   const lastRound = snap?.rounds.at(-1) ?? null
   const progress = useMemo(() => (snap && lastRound ? roundProgress(lastRound, snap.players, g.map) : null), [snap, lastRound, g.map])
+
+  const series = useMemo(() => (snap ? cumulative(snap.players, snap.rounds, g.map) : {}), [snap, g.map])
+  const end = useMemo(() => (snap ? endReached(snap.game.end_rule, snap.players, snap.rounds, g.map, g.totalMap) : { reached: false, text: '' }), [snap, g.map, g.totalMap])
+  // read the totals aloud once each time a round becomes complete (not on first load)
+  const spoken = useRef<string | null>(null)
+  const roundKey = lastRound && progress?.complete ? `${lastRound.id}:${snap?.scores.length}` : null
+  useEffect(() => {
+    if (!snap || !roundKey || !lastRound) return
+    if (spoken.current === null) { spoken.current = roundKey; return }
+    if (spoken.current === roundKey) return
+    spoken.current = roundKey
+    if (!settings.voice || snap.game.status !== 'active') return
+    const ranked = snap.game.scoring_rule !== 'none'
+    speak(roundText(lastRound.round_number, rankPlayers(snap.players, g.totalMap, snap.game.scoring_rule), ranked, end.reached ? end.text : undefined))
+  }, [roundKey, snap, lastRound, settings.voice, g.totalMap, end])
 
   if (g.loading) return <Shell tabs={false}><AppBar title="Loading…" back /><main className="page"><Skeleton rows={6} /></main></Shell>
   if (g.error || !snap) return (
@@ -93,6 +112,7 @@ export function GameScreen() {
             { label: 'Quick entry for this round', icon: 'list', onClick: () => lastRound && setQuick(lastRound), hidden: !editable || !lastRound },
             { label: 'Add player', icon: 'plus', onClick: () => setAddPlayer(true), hidden: !editable },
             { label: 'Edit game details', icon: 'edit', onClick: () => setEditGame(true), hidden: !editable },
+            { label: 'Score chart', icon: 'stats', onClick: () => setChart(true), hidden: !rounds.length },
             { label: 'Score history', icon: 'history', onClick: () => repo.auditLog(game.id).then(setAudit).catch((e) => toast(e.message, { tone: 'error' })) },
             { label: settings.entryMode === 'keypad' ? 'Use phone keyboard' : 'Use big keypad', icon: 'pencil', onClick: () => setSettings({ entryMode: settings.entryMode === 'keypad' ? 'keyboard' : 'keypad' }), hidden: !editable },
             { label: 'Share as image', icon: 'image', onClick: () => share('png'), divider: true },
@@ -113,6 +133,7 @@ export function GameScreen() {
         {live ? <span className="badge live">Live</span> : <span className="badge done"><Icon name="lock" size={12} /> Final</span>}
         {lastRound && <span>Round {lastRound.round_number}{progress && !progress.complete ? ` · ${progress.filled}/${progress.total} entered` : ''}</span>}
         <span>· {ruleLabel[game.scoring_rule]}</span>
+        {game.end_rule && <span>· {endLabel(game.end_rule)}</span>}
         {g.lastUpdated && <span>· updated {timeAgo(g.lastUpdated)}</span>}
         {!canScore(snap.my_role) && <span className="badge">View only</span>}
         {!online && <span className="badge warn">Offline · saving on device</span>}
@@ -133,6 +154,12 @@ export function GameScreen() {
       )}
       <div style={{ height: 96 }} />
 
+      {editable && end.reached && (
+        <div className="end-banner" role="status">
+          <span><Icon name="flag" size={16} /> {end.text}. Finish the game?</span>
+          <button className="btn primary" onClick={() => setFinish(true)}>Finish</button>
+        </div>
+      )}
       {editable ? (
         <div className="sheet-bar">
           <button className="btn soft" onClick={() => setFinish(true)} disabled={!rounds.length}><Icon name="flag" size={18} />Finish</button>
@@ -156,6 +183,12 @@ export function GameScreen() {
         onSaveNote={(n) => run(() => repo.updateRound(roundMenu.id, game.id, { round_note: n }), 'Note saved')}
         onDelete={() => run(() => repo.deleteRound(roundMenu.id, game.id), `Round ${roundMenu.round_number} deleted`)} />}
 
+      <BottomSheet open={chart} onClose={() => setChart(false)} label="Score chart">
+        <h3>Score chart</h3>
+        <p className="muted small">Running total for each player after every round.</p>
+        <ScoreChart players={players} series={series} rounds={rounds.length} />
+      </BottomSheet>
+
       <BottomSheet open={!!audit} onClose={() => setAudit(null)} label="Score history">
         <h3>Score history</h3>
         {audit?.length === 0 ? <p className="muted">No scores written yet.</p> : (
@@ -178,7 +211,7 @@ export function GameScreen() {
       <Confirm open={delGame} onClose={() => setDelGame(false)} danger title="Delete this game?" confirm="Delete game"
         body="All rounds and scores in this game are permanently deleted for everyone. This cannot be undone."
         onConfirm={() => run(async () => { await repo.deleteGame(game.id); nav(`/g/${game.group_id}`, { replace: true }) }, 'Game deleted')} />
-      {editGame && <EditGameSheet name={game.game_name} rule={game.scoring_rule} date={game.game_date} players={players} onClose={() => setEditGame(false)}
+      {editGame && <EditGameSheet name={game.game_name} rule={game.scoring_rule} date={game.game_date} endRule={game.end_rule ?? null} players={players} onClose={() => setEditGame(false)}
         onSave={(p) => run(() => repo.updateGame(game.id, p), 'Game updated')}
         onRename={(pl, n) => run(() => repo.renamePlayer(pl.id, game.id, n))} />}
       {addPlayer && <AddPlayerSheet onClose={() => setAddPlayer(false)} onAdd={(n) => run(() => repo.addPlayer(game.id, n), `${n} added`)} />}
@@ -207,10 +240,11 @@ function RoundSheet({ round, editable, canDelete, onClose, onQuick, onSaveNote, 
   )
 }
 
-function EditGameSheet({ name, rule, date, players, onClose, onSave, onRename }: { name: string; rule: ScoringRule; date: string; players: GamePlayer[]; onClose: () => void; onSave: (p: { game_name: string; scoring_rule: ScoringRule; game_date: string }) => void; onRename: (p: GamePlayer, n: string) => void }) {
+function EditGameSheet({ name, rule, date, endRule, players, onClose, onSave, onRename }: { name: string; rule: ScoringRule; date: string; endRule: EndRule | null; players: GamePlayer[]; onClose: () => void; onSave: (p: { game_name: string; scoring_rule: ScoringRule; game_date: string; end_rule: EndRule | null }) => void; onRename: (p: GamePlayer, n: string) => void }) {
   const [n, setN] = useState(name)
   const [r, setR] = useState(rule)
   const [d, setD] = useState(date)
+  const [e, setE] = useState<EndRule | null>(endRule)
   const [names, setNames] = useState<Record<string, string>>(Object.fromEntries(players.map((p) => [p.id, p.player_name])))
   return (
     <BottomSheet open onClose={onClose} label="Edit game">
@@ -220,11 +254,12 @@ function EditGameSheet({ name, rule, date, players, onClose, onSave, onRename }:
       <div className="field"><span>Who wins?</span>
         <div className="seg">{(['lowest', 'highest', 'none'] as const).map((x) => <button key={x} className={r === x ? 'on' : ''} onClick={() => setR(x)}>{x === 'lowest' ? 'Lowest' : x === 'highest' ? 'Highest' : 'None'}</button>)}</div>
       </div>
+      <EndRuleField value={e} onChange={setE} />
       <div className="field"><span>Player names</span>
         {players.map((p) => <input key={p.id} className="input" style={{ marginBottom: 6 }} value={names[p.id]} maxLength={40} onChange={(e) => setNames((s) => ({ ...s, [p.id]: e.target.value }))} />)}
       </div>
       <button className="btn primary block" onClick={() => {
-        onSave({ game_name: n.trim(), scoring_rule: r, game_date: d })
+        onSave({ game_name: n.trim(), scoring_rule: r, game_date: d, end_rule: e && e.value > 0 ? e : null })
         players.forEach((p) => { if (names[p.id].trim() && names[p.id].trim() !== p.player_name) onRename(p, names[p.id]) })
         onClose()
       }}>Save changes</button>
@@ -243,3 +278,4 @@ function AddPlayerSheet({ onClose, onAdd }: { onClose: () => void; onAdd: (n: st
     </BottomSheet>
   )
 }
+
