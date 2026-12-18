@@ -12,6 +12,7 @@ phone, tablet or laptop.
 
 ## Extras
 
+- **Game templates**: New game → *Start from a game* fills in who wins and when it ends for 12 games (5 Cards, Pool Rummy 101/201, Uno, Hearts, Spades, 29, Golf, Phase 10, Yahtzee, Carrom, Scrabble). Everything stays editable.
 - **Score chart**: menu → Score chart draws each player's running total after every round.
 - **End of game**: when starting (or editing) a game, pick a target score or a number of rounds. When a complete round reaches it, a banner offers to finish; nothing ends by itself. Stored as an optional `end_rule` field on the game; the current Firestore rules already allow it, so no rules change is needed.
 - **Read scores aloud**: Settings → Read scores aloud. After each complete round the device says who leads and every total (device speech, works offline).

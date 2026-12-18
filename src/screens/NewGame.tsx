@@ -8,6 +8,7 @@ import { useApp } from '../state/app'
 import { AppBar, Icon, Shell } from '../components/ui'
 import { todayIso, uid } from '../lib/util'
 import { ruleLabel } from '../lib/scoring'
+import { TEMPLATES } from '../lib/templates'
 
 interface P { key: string; name: string }
 
@@ -23,6 +24,7 @@ export function NewGame() {
   const [rule, setRule] = useState<ScoringRule>('lowest')
   const [endRule, setEndRule] = useState<EndRule | null>(null)
   const [players, setPlayers] = useState<P[]>([{ key: uid(), name: user?.display_name ?? '' }, { key: uid(), name: '' }])
+  const [tpl, setTpl] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [bulk, setBulk] = useState(false)
   const [bulkText, setBulkText] = useState('')
@@ -87,6 +89,17 @@ export function NewGame() {
     <Shell tabs={false}>
       <AppBar title="New game" back />
       <main className="page notab">
+        {!sp.get('from') && <div className="field"><span>Start from a game</span>
+          <div className="chips" role="list">
+            {TEMPLATES.map((t) => (
+              <button key={t.id} role="listitem" className={'chip' + (tpl === t.id ? ' on' : '')} onClick={() => {
+                setTpl(t.id); setRule(t.rule); setEndRule(t.end)
+                setName((n) => (!n || TEMPLATES.some((x) => x.name === n) ? t.name : n))
+              }}>{t.name}</button>
+            ))}
+          </div>
+          {tpl && <div className="hint">{TEMPLATES.find((t) => t.id === tpl)!.note}. You can still change anything below.</div>}
+        </div>}
         <label className="field"><span>Game name (optional)</span>
           <input className="input" placeholder="Friday night" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
         </label>
