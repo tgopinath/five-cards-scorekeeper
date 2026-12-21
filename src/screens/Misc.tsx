@@ -4,6 +4,7 @@ import { repo, isLocal } from '../lib/backend'
 import type { Game, GroupEvent, GroupWithRole } from '../lib/types'
 import { useApp } from '../state/app'
 import { setSettings, useSettings } from '../lib/settings'
+import { LookPicker } from '../components/LookPicker'
 import { AppBar, Avatar, Confirm, Empty, Icon, Shell, Skeleton, Switch } from '../components/ui'
 import { GameRow } from './Home'
 import { statsFor } from '../lib/scoring'
@@ -163,11 +164,8 @@ export function Settings() {
     <Shell tabs={false}>
       <AppBar title="Settings" back />
       <main className="page notab">
-        <div className="field"><span>Appearance</span>
-          <div className="seg">
-            {(['light', 'dark', 'system'] as const).map((t) => <button key={t} className={s.theme === t ? 'on' : ''} onClick={() => setSettings({ theme: t })}>{t === 'light' ? 'Paper' : t === 'dark' ? 'Dark notebook' : 'System'}</button>)}
-          </div>
-        </div>
+        <h2 className="hand" style={{ margin: '4px 0 8px', fontSize: 26 }}>Looks</h2>
+        <LookPicker />
         <div className="field"><span>Score entry</span>
           <div className="seg">
             <button className={s.entryMode === 'keypad' ? 'on' : ''} onClick={() => setSettings({ entryMode: 'keypad' })}>Big keypad</button>

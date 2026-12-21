@@ -16,6 +16,7 @@ phone, tablet or laptop.
 - **Score chart**: menu → Score chart draws each player's running total after every round.
 - **End of game**: when starting (or editing) a game, pick a target score or a number of rounds. When a complete round reaches it, a banner offers to finish; nothing ends by itself. Stored as an optional `end_rule` field on the game; the current Firestore rules already allow it, so no rules change is needed.
 - **Read scores aloud**: Settings → Read scores aloud. After each complete round the device says who leads and every total (device speech, works offline).
+- **Looks (Settings → Looks)**: 8 themes — Paper notebook, Dark notebook, Green felt table, Kolam, Festival lights, Wooden table, Chalkboard and High contrast — plus *Match device* (paper, dark, or high contrast when the phone asks for more contrast). 4 fonts: Classic (Inter + Caveat), Handwritten (Patrick Hand), Rounded (Nunito) and Easy to read (Atkinson Hyperlegible, no script anywhere). 5 backgrounds: ruled, grid, dots, plain or the theme's own texture (felt, kolam pattern, wood grain, sparkle, chalk). Saved per device in local storage; everyone at the table keeps their own. The score sheet, score chart (theme pen colours) and the shared image/PDF all use the chosen look. Every theme is unit-tested for contrast: body text ≥ 7:1, secondary text, links, wins and errors ≥ 4.5:1, chart pens ≥ 3:1. Pickers are a keyboard-navigable radio group; reduced-motion is still respected. Colours live in `src/lib/themes.ts`.
 
 ## Quick start
 
@@ -90,7 +91,9 @@ src/
     repo.ts           backend interface used by every screen
     firebaseRepo.ts   Firestore + Auth backend
     localRepo.ts      on-device backend with the same permission rules (also used by tests)
-    export.ts         draws the ruled-paper sheet to canvas → PNG / PDF / share text
+    export.ts         draws the score sheet to canvas in the chosen look → PNG / PDF / share text
+    themes.ts         themes, fonts, backgrounds + WCAG contrast helpers
+    settings.ts       per-device settings; applies the look as CSS variables
   state/useGame.ts    live game state: optimistic writes with rollback, undo, remote-change alerts
   components/         ScoreSheet (the notebook), Entry (keypad + quick entry), UI kit
   screens/            all screens
@@ -138,7 +141,7 @@ games/{id}/audit/{id}              who changed which score, from what, to what, 
 
 ## Test checklist
 
-Automated (`npm test`): spec scoring example, lowest/highest/none rules, ties, empty cells,
+Automated (`npm test`): theme contrast (every theme, AA/AAA), font/background choices, saved-value repair, share-image backgrounds, spec scoring example, lowest/highest/none rules, ties, empty cells,
 negatives, input validation, stats, group code format, a 100-player game with 12 rounds and
 1,200 scores, idempotent game and round creation, audit log, private-group approval, viewer
 write-blocking, locking finished games, and admin-only reopen.

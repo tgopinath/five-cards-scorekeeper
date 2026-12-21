@@ -1,10 +1,10 @@
 import type { GamePlayer } from '../lib/types'
-
-// Pen colours that read on ruled paper in light and dark mode.
-const PENS = ['#315D8A', '#C0392B', '#2E8B57', '#8E44AD', '#D35400', '#16A085', '#7F6000', '#B03A6F', '#2C3E50', '#5D6D7E']
+import { activeTheme, useSettings } from '../lib/settings'
 
 /** Running totals, one line per player, drawn like a pen chart on the score sheet. */
 export function ScoreChart({ players, series, rounds }: { players: GamePlayer[]; series: Record<string, number[]>; rounds: number }) {
+  // pen colours come from the chosen theme (each one is tested for 3:1 contrast on its paper)
+  const PENS = activeTheme(useSettings()).pens
   if (!rounds) return <p className="muted">The chart appears after the first round.</p>
   const W = 340, H = 220, L = 40, R = 12, T = 12, B = 28
   const all = players.flatMap((p) => series[p.id] ?? [])
@@ -16,9 +16,9 @@ export function ScoreChart({ players, series, rounds }: { players: GamePlayer[];
   return (
     <figure style={{ margin: 0 }}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`Running totals over ${rounds} rounds`}>
-        {ticks.map((t) => <g key={t}><line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="var(--rule)" /><text x={L - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="var(--ink-2)">{t}</text></g>)}
+        {ticks.map((t) => <g key={t}><line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="var(--rule)" /><text fontFamily="var(--sans)" x={L - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="var(--ink-2)">{t}</text></g>)}
         <line x1={L} x2={L} y1={T} y2={H - B} stroke="var(--margin)" />
-        {Array.from({ length: rounds }, (_, i) => (i % step === 0 || i === rounds - 1) && <text key={i} x={x(i)} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--ink-2)">R{i + 1}</text>)}
+        {Array.from({ length: rounds }, (_, i) => (i % step === 0 || i === rounds - 1) && <text key={i} fontFamily="var(--sans)" x={x(i)} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--ink-2)">R{i + 1}</text>)}
         {players.map((p, k) => {
           const s = series[p.id] ?? []
           const c = PENS[k % PENS.length]

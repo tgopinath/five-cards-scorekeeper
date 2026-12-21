@@ -59,8 +59,8 @@ body {
   /* ruled notebook paper with a whisper of grain */
   background-image:
     linear-gradient(to bottom, transparent calc(var(--rule-gap) - 1px), var(--rule) calc(var(--rule-gap) - 1px)),
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.45  0 0 0 0 0.3  0 0 0 .035 0'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>");
-  background-size: 100% var(--rule-gap), 120px 120px;
+    var(--texture, none);
+  background-size: 100% var(--rule-gap), auto;
   background-attachment: local;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -539,3 +539,57 @@ table.lb td.nm { font-weight: 650; }
 /* end-of-game banner (target score / round limit reached) */
 .end-banner { position: fixed; left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; background: var(--paper-2); border: 1.5px solid var(--accent); border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.12); max-width: 680px; margin: 0 auto; }
 .end-banner span { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+
+/* ═════════ Looks: backgrounds, fonts and per-theme touches ═════════
+   Colours come from themes.ts (set as CSS variables on <html> by applyTheme). */
+:root[data-bg='grid'] body {
+  background-image:
+    linear-gradient(to bottom, transparent calc(var(--rule-gap) - 1px), var(--rule) calc(var(--rule-gap) - 1px)),
+    linear-gradient(to right, transparent calc(var(--rule-gap) - 1px), var(--rule) calc(var(--rule-gap) - 1px)),
+    var(--texture, none);
+  background-size: 100% var(--rule-gap), var(--rule-gap) 100%, auto;
+}
+:root[data-bg='dots'] body {
+  background-image: radial-gradient(circle, var(--rule) 1.3px, transparent 1.8px), var(--texture, none);
+  background-size: 24px 24px, auto;
+}
+:root[data-bg='plain'] body { background-image: none; }
+:root[data-bg='texture'] body { background-image: var(--texture, none); background-size: auto; }
+/* the notebook stays readable on any background: its cells keep the flat paper colour */
+
+/* Handwritten font: a touch larger so pencil-style digits stay easy to read */
+:root[data-font='handwritten'] body { font-size: 17px; }
+:root[data-font='handwritten'] .cell, :root[data-font='handwritten'] .key { font-size: 21px; font-weight: 400; }
+:root[data-font='handwritten'] .notebook .c-total { font-size: 21px; }
+:root[data-font='legible'] .section-title h2, :root[data-font='legible'] .logo .word { font-weight: 700; letter-spacing: -0.01em; }
+:root[data-font='legible'] .section-title h2 { font-size: 22px; }
+:root[data-font='legible'] .logo .word { font-size: 40px; }
+:root[data-font='legible'] .tagline, :root[data-font='legible'] .podium .winner { font-size: 22px; }
+:root[data-font='legible'] .notebook thead th, :root[data-font='legible'] .export-sheet th { font-size: 16px; font-weight: 700; }
+
+/* High contrast: solid borders everywhere, no translucent chrome, no soft shadows */
+:root[data-look='contrast'] .appbar, :root[data-look='contrast'] .tabbar, :root[data-look='contrast'] .sheet-bar { background: var(--paper); backdrop-filter: none; -webkit-backdrop-filter: none; border-color: #000; }
+:root[data-look='contrast'] .shell::before, :root[data-look='contrast'] .welcome::before { opacity: 1; }
+:root[data-look='contrast'] .notebook th, :root[data-look='contrast'] .notebook td { border-bottom-color: var(--rule); }
+:root[data-look='contrast'] .input, :root[data-look='contrast'] .seg, :root[data-look='contrast'] .key, :root[data-look='contrast'] .row, :root[data-look='contrast'] .bsheet { border: 1.5px solid #000; }
+:root[data-look='contrast'] .cell.empty { color: var(--ink-3); }
+:root[data-look='contrast'] .switch span { background: #767676; }
+
+/* Settings → Looks pickers */
+.look-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.look-card {
+  position: relative; display: flex; flex-direction: column; gap: 8px; min-height: 44px; padding: 8px 8px 10px; text-align: left;
+  border: 1.5px solid var(--line); border-radius: 14px; background: var(--sheet); color: var(--ink); cursor: pointer;
+}
+.look-card[aria-checked='true'] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.look-card[aria-checked='true']::after { content: '✓'; position: absolute; top: 6px; right: 8px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 13px; font-weight: 800; }
+.look-card .t { font-weight: 650; font-size: 14px; }
+.look-card .b { font-size: 12px; color: var(--ink-2); line-height: 1.3; }
+.swatch { position: relative; height: 64px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(0, 0, 0, 0.12); background-size: 100% 16px, auto; }
+.swatch .m { position: absolute; top: 0; bottom: 0; left: 18px; width: 1.5px; }
+.swatch .w { position: absolute; left: 26px; top: 10px; font-size: 22px; font-weight: 700; line-height: 1; }
+.swatch .n { position: absolute; right: 10px; bottom: 8px; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.swatch .d { position: absolute; left: 26px; bottom: 10px; display: flex; gap: 4px; }
+.swatch .d i { width: 10px; height: 10px; border-radius: 50%; }
+.font-sample { font-size: 22px; line-height: 1.1; }
+.bg-sample { height: 44px; border-radius: 8px; border: 1px solid var(--line); background-color: var(--paper); }
