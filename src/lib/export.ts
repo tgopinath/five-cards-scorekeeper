@@ -74,7 +74,7 @@ export async function renderSheet(snap: GameSnapshot, scale = 2, look: Look = ac
   const rankOf = new Map(ranked.map((r) => [r.game_player_id, r.rank]))
 
   const ctx0 = document.createElement('canvas').getContext('2d')!
-  ctx0.font = `600 17px ${SANS}`
+  ctx0.font = `600 17px "BT Emoji", ${SANS}`
   const nameW = Math.max(150, ...players.map((p) => ctx0.measureText(p.player_name).width + 64)) + 20
   const colW = 58, totW = 84, rowH = 40, headH = 128, theadH = 44, left = 56, footH = 56
   const W = Math.max(560, left + nameW + rounds.length * colW + totW + 32)
@@ -90,19 +90,19 @@ export async function renderSheet(snap: GameSnapshot, scale = 2, look: Look = ac
   c.beginPath(); c.moveTo(left - 12, 0); c.lineTo(left - 12, H); c.stroke()
 
   // header
-  c.fillStyle = C.ink2; c.font = `600 22px ${HAND}`
+  c.fillStyle = C.ink2; c.font = `600 22px "BT Emoji", ${HAND}`
   c.fillText('GAME:', left, 44); c.fillText('DATE:', left, 80)
-  c.fillStyle = C.ink; c.font = `700 28px ${HAND}`
+  c.fillStyle = C.ink; c.font = `700 28px "BT Emoji", ${HAND}`
   c.fillText(game.game_name || snap.group.group_name, left + 70, 44)
   c.fillText(fmtDate(game.game_date), left + 70, 80)
-  c.fillStyle = C.ink2; c.font = `500 13px ${SANS}`
+  c.fillStyle = C.ink2; c.font = `500 13px "BT Emoji", ${SANS}`
   c.fillText(`${snap.group.group_name} · ${ruleLabel[game.scoring_rule]} · ${game.status === 'completed' ? 'Final' : 'In progress'}`, left, 108)
 
   const y0 = headH
   const xName = left, xR = left + nameW, xT = xR + rounds.length * colW
   // column header
   c.fillStyle = C.paper; c.fillRect(0, y0, W, theadH)
-  c.font = `600 22px ${HAND}`; c.fillStyle = C.ink2
+  c.font = `600 22px "BT Emoji", ${HAND}`; c.fillStyle = C.ink2
   c.fillText('Player', xName, y0 + 29)
   c.fillStyle = C.accent; c.textAlign = 'center'
   rounds.forEach((r, i) => c.fillText(`R${r.round_number}`, xR + i * colW + colW / 2, y0 + 29))
@@ -118,15 +118,15 @@ export async function renderSheet(snap: GameSnapshot, scale = 2, look: Look = ac
     c.strokeStyle = C.rule; c.lineWidth = 1
     c.beginPath(); c.moveTo(0, y + rowH + 0.5); c.lineTo(W, y + rowH + 0.5); c.stroke()
     const mid = y + rowH / 2 + 6
-    if (game.scoring_rule !== 'none') { c.fillStyle = C.ink2; c.font = `700 12px ${SANS}`; c.fillText(String(rankOf.get(p.id) ?? ''), xName, mid) }
-    c.fillStyle = C.ink; c.font = `650 17px ${SANS}`
+    if (game.scoring_rule !== 'none') { c.fillStyle = C.ink2; c.font = `700 12px "BT Emoji", ${SANS}`; c.fillText(String(rankOf.get(p.id) ?? ''), xName, mid) }
+    c.fillStyle = C.ink; c.font = `650 17px "BT Emoji", ${SANS}`
     c.fillText(p.player_name, xName + 22, mid)
-    c.textAlign = 'center'; c.font = `550 17px ${SANS}`
+    c.textAlign = 'center'; c.font = `550 17px "BT Emoji", ${SANS}`
     rounds.forEach((r, j) => {
       const s = map.get(cellKey(r.id, p.id))
       if (s && s.score !== null) { c.fillStyle = s.score < 0 ? C.neg : C.ink; c.fillText(String(s.score), xR + j * colW + colW / 2, mid) }
     })
-    c.textAlign = 'right'; c.font = `800 19px ${SANS}`; c.fillStyle = win.has(p.id) ? C.win : C.ink
+    c.textAlign = 'right'; c.font = `800 19px "BT Emoji", ${SANS}`; c.fillStyle = win.has(p.id) ? C.win : C.ink
     c.fillText(String(tot.get(p.id) ?? 0), xT + totW - 12, mid)
     c.textAlign = 'left'
   })
@@ -137,7 +137,7 @@ export async function renderSheet(snap: GameSnapshot, scale = 2, look: Look = ac
   c.strokeStyle = C.ink; c.lineWidth = 1.5
   c.beginPath(); c.moveTo(xT + 0.5, y0); c.lineTo(xT + 0.5, yb); c.stroke()
 
-  c.fillStyle = C.ink2; c.font = `500 12px ${SANS}`
+  c.fillStyle = C.ink2; c.font = `500 12px "BT Emoji", ${SANS}`
   const w = winners(ranked)
   const foot = game.scoring_rule !== 'none' && snap.scores.length && w.length ? `Winner: ${w.map((x) => x.player_name).join(' & ')}  ·  ` : ''
   c.fillText(`${foot}${plural(rounds.length, 'round')} · ${plural(players.length, 'player')} · 5 Cards Scorekeeper`, left, yb + 32)

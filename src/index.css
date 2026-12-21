@@ -52,7 +52,7 @@
 html, body, #root { height: 100%; }
 body {
   margin: 0;
-  font-family: var(--sans);
+  font-family: "BT Emoji", var(--sans);
   font-size: 16px;
   color: var(--ink);
   background-color: var(--paper);
@@ -69,7 +69,7 @@ body {
 button, input, select, textarea { font: inherit; color: inherit; }
 input, select, textarea { font-size: 16px; } /* no focus zoom on iOS */
 a { color: var(--accent); }
-.hand { font-family: var(--hand); }
+.hand { font-family: "BT Emoji", var(--hand); }
 .num { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
 .muted { color: var(--ink-2); }
 .small { font-size: 13px; }
@@ -146,7 +146,7 @@ a { color: var(--accent); }
   border: 1.5px solid var(--line); background: var(--sheet); outline: none;
 }
 .input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-.input.code { font-family: var(--sans); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; text-align: center; font-size: 22px; }
+.input.code { font-family: "BT Emoji", var(--sans); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; text-align: center; font-size: 22px; }
 .hint { margin-top: 6px; font-size: 13px; color: var(--ink-2); }
 .err { margin-top: 6px; font-size: 13px; color: var(--danger); }
 
@@ -163,7 +163,7 @@ a { color: var(--accent); }
 
 /* ───────── Lists & cards (paper slips) ───────── */
 .section-title { display: flex; align-items: baseline; justify-content: space-between; margin: 24px 0 8px; }
-.section-title h2 { margin: 0; font-family: var(--hand); font-size: 28px; font-weight: 600; line-height: 1; }
+.section-title h2 { margin: 0; font-family: "BT Emoji", var(--hand); font-size: 28px; font-weight: 600; line-height: 1; }
 .section-title a, .section-title button { font-size: 14px; font-weight: 600; }
 .list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
 .row {
@@ -199,8 +199,8 @@ a { color: var(--accent); }
 .welcome { position: relative; min-height: 100%; display: flex; flex-direction: column; justify-content: center; max-width: 440px; margin: 0 auto; padding: calc(32px + var(--safe-top)) 24px calc(32px + var(--safe-bottom)); }
 .logo { display: flex; align-items: center; gap: 12px; }
 .logo-mark { width: 56px; height: 56px; }
-.logo .word { font-family: var(--hand); font-size: 52px; font-weight: 700; line-height: 1; }
-.tagline { font-family: var(--hand); font-size: 26px; color: var(--ink-2); margin: 16px 0 32px; line-height: 1.2; }
+.logo .word { font-family: "BT Emoji", var(--hand); font-size: 52px; font-weight: 700; line-height: 1; }
+.tagline { font-family: "BT Emoji", var(--hand); font-size: 26px; color: var(--ink-2); margin: 16px 0 32px; line-height: 1.2; }
 .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--ink-3); font-size: 13px; }
 .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
 .stack { display: flex; flex-direction: column; gap: 12px; }
@@ -210,14 +210,14 @@ a { color: var(--accent); }
 /* ───────── Score sheet (the heart) ───────── */
 .sheet-head { padding: 12px 16px 4px; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; }
 .sheet-head .pair { white-space: nowrap; }
-.sheet-head .label { font-family: var(--hand); font-size: 20px; color: var(--ink-2); }
-.sheet-head .val { font-family: var(--hand); font-size: 26px; font-weight: 700; color: var(--ink); }
+.sheet-head .label { font-family: "BT Emoji", var(--hand); font-size: 20px; color: var(--ink-2); }
+.sheet-head .val { font-family: "BT Emoji", var(--hand); font-size: 26px; font-weight: 700; color: var(--ink); }
 .sheet-status { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 16px 10px; font-size: 13px; color: var(--ink-2); }
 
 .notebook { position: relative; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; max-height: calc(100dvh - 230px - var(--safe-top) - var(--safe-bottom)); border-top: 2px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--paper); }
 .notebook table { border-collapse: separate; border-spacing: 0; min-width: 100%; }
 .notebook th, .notebook td { height: var(--row); padding: 0; border-bottom: 1px solid var(--rule); white-space: nowrap; background: var(--paper); }
-.notebook thead th { position: sticky; top: 0; z-index: 3; height: 44px; font-family: var(--hand); font-size: 21px; font-weight: 600; color: var(--accent); border-bottom: 2px solid var(--rule); }
+.notebook thead th { position: sticky; top: 0; z-index: 3; height: 44px; font-family: "BT Emoji", var(--hand); font-size: 21px; font-weight: 600; color: var(--accent); border-bottom: 2px solid var(--rule); }
 .notebook .c-name { position: sticky; left: 0; z-index: 2; min-width: 120px; max-width: 42vw; padding: 0 12px 0 14px; text-align: left; border-right: 2px solid var(--margin); }
 .notebook thead .c-name { z-index: 4; color: var(--ink-2); }
 .notebook td.c-name { font-weight: 650; font-size: 16px; overflow: hidden; text-overflow: ellipsis; }
@@ -229,7 +229,7 @@ a { color: var(--accent); }
 .notebook thead .c-round .note-dot { display: inline-block; width: 6px; height: 6px; margin-left: 3px; border-radius: 50%; background: var(--pencil); vertical-align: super; }
 .cell {
   display: block; width: 100%; height: calc(var(--row) - 1px); min-width: 64px; border: 0; background: transparent; cursor: pointer;
-  font-family: var(--sans); font-size: 18px; font-weight: 550; color: var(--ink); font-variant-numeric: tabular-nums;
+  font-family: "BT Emoji", var(--sans); font-size: 18px; font-weight: 550; color: var(--ink); font-variant-numeric: tabular-nums;
 }
 .cell:disabled { cursor: default; }
 .cell.empty { color: var(--ink-3); font-weight: 400; }
@@ -242,7 +242,7 @@ a { color: var(--accent); }
 .notebook tr.winner .c-total { color: var(--win); }
 .notebook .c-add { min-width: 72px; text-align: center; }
 .notebook .c-fill { width: 100%; }
-.notebook .c-add button { width: 56px; height: 36px; border: 1.5px dashed var(--ink-3); border-radius: 10px; background: transparent; color: var(--ink-2); cursor: pointer; font-family: var(--hand); font-size: 20px; }
+.notebook .c-add button { width: 56px; height: 36px; border: 1.5px dashed var(--ink-3); border-radius: 10px; background: transparent; color: var(--ink-2); cursor: pointer; font-family: "BT Emoji", var(--hand); font-size: 20px; }
 .notebook tfoot td { font-size: 12px; color: var(--ink-3); text-align: center; height: 34px; border-bottom: 0; }
 .notebook tfoot .c-name, .notebook tfoot .c-total { font-size: 12px; font-weight: 600; color: var(--ink-3); }
 .notebook.compact { --row: 40px; }
@@ -301,16 +301,16 @@ a { color: var(--accent); }
 
 /* players editor */
 .player-row { display: flex; align-items: center; gap: 6px; min-height: 56px; border-bottom: 1px solid var(--rule); }
-.player-row .n { width: 28px; text-align: center; font-family: var(--hand); font-size: 22px; color: var(--ink-3); }
+.player-row .n { width: 28px; text-align: center; font-family: "BT Emoji", var(--hand); font-size: 22px; color: var(--ink-3); }
 .player-row input { flex: 1; min-width: 0; height: 44px; border: 0; background: transparent; font-size: 17px; font-weight: 600; outline: none; }
 .player-row input::placeholder { color: var(--ink-3); font-weight: 400; }
 
 /* results */
 .podium { text-align: center; padding: 8px 0 16px; }
 .podium .crown { font-size: 40px; }
-.podium .winner { font-family: var(--hand); font-size: 46px; font-weight: 700; line-height: 1.05; color: var(--win); }
+.podium .winner { font-family: "BT Emoji", var(--hand); font-size: 46px; font-weight: 700; line-height: 1.05; color: var(--win); }
 .result-row { display: flex; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1px solid var(--rule); }
-.result-row .rank { width: 36px; text-align: center; font-family: var(--hand); font-size: 26px; color: var(--ink-2); }
+.result-row .rank { width: 36px; text-align: center; font-family: "BT Emoji", var(--hand); font-size: 26px; color: var(--ink-2); }
 .result-row .name { flex: 1; font-weight: 650; font-size: 17px; }
 .result-row .tot { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .result-row.first { background: var(--highlight); }
@@ -350,11 +350,11 @@ table.lb td.nm { font-weight: 650; }
 .toast-action { border: 0; background: transparent; color: inherit; font-weight: 800; cursor: pointer; text-decoration: underline; }
 
 /* export render (off-screen) */
-.export-sheet { position: fixed; left: -100000px; top: 0; padding: 28px 28px 24px 0; background: #FFFEF7; color: #30343B; font-family: var(--sans); }
-.export-sheet .eh { padding-left: 64px; margin-bottom: 14px; font-family: var(--hand); font-size: 26px; }
+.export-sheet { position: fixed; left: -100000px; top: 0; padding: 28px 28px 24px 0; background: #FFFEF7; color: #30343B; font-family: "BT Emoji", var(--sans); }
+.export-sheet .eh { padding-left: 64px; margin-bottom: 14px; font-family: "BT Emoji", var(--hand); font-size: 26px; }
 .export-sheet table { border-collapse: collapse; }
 .export-sheet th, .export-sheet td { height: 40px; padding: 0 12px; border-bottom: 1px solid #D8E5F0; text-align: center; font-variant-numeric: tabular-nums; font-size: 17px; }
-.export-sheet th { font-family: var(--hand); font-size: 21px; color: #315D8A; font-weight: 600; }
+.export-sheet th { font-family: "BT Emoji", var(--hand); font-size: 21px; color: #315D8A; font-weight: 600; }
 .export-sheet .n { text-align: left; padding-left: 64px; min-width: 160px; border-right: 2px solid #E7A6A6; font-weight: 650; }
 .export-sheet .t { font-weight: 800; border-left: 1.5px solid #30343B; text-align: right; min-width: 70px; }
 .export-sheet tr.w td { background: #EAF2E8; }
